@@ -1,8 +1,15 @@
 
+import os
 import streamlit as st
 import requests
 
-API_URL = "http://127.0.0.1:8000"
+# Read deployed API URL from Streamlit secrets or environment variable.
+try:
+    API_URL = st.secrets["API_URL"]
+except Exception:
+    API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+
+API_URL = API_URL.rstrip("/")
 
 # PAGE CONFIGURATION
 st.set_page_config(
@@ -34,11 +41,8 @@ st.header("1. Customer Enquiry")
 with st.form("customer_enquiry_form"):
 
     name = st.text_input("Full Name")
-
     company = st.text_input("Company Name")
-
     email = st.text_input("Email Address")
-
     requirement = st.text_area("Your Requirement")
 
     opted_in = st.checkbox(
@@ -87,7 +91,7 @@ if submitted:
             )
 
     except requests.exceptions.ConnectionError:
-        st.error("Cannot connect to FastAPI. Start the backend.")
+        st.error("Cannot connect to FastAPI. Check the backend URL.")
 
     except requests.exceptions.RequestException as error:
         st.error(f"Request failed: {error}")
@@ -238,7 +242,6 @@ if st.button("Refresh Enquiry History", key="history_button"):
         if response.status_code == 200:
 
             result = response.json()
-
             enquiries = result["enquiries"]
 
             st.success(
